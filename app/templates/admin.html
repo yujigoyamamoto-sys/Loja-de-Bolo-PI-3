@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Loja de Bolos</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════
+   VARIÁVEIS E RESET
+═══════════════════════════════════════════════════ */
+:root {
+  --bg:        #faf8f5;
+  --surface:   #ffffff;
+  --border:    #e8e3db;
+  --text:      #1a1714;
+  --muted:     #8b7e74;
+  --accent:    #c84b2f;
+  --accent2:   #e8672a;
+  --green:     #2a7a4b;
+  --green-bg:  #edf7f1;
+  --yellow:    #b07d1a;
+  --yellow-bg: #fef9ec;
+  --red:       #c84b2f;
+  --red-bg:    #fdf0ed;
+  --blue:      #2355a0;
+  --blue-bg:   #eef3fb;
+  --sidebar-w: 240px;
+  --header-h:  64px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+}
+
+/* ═══════════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════════ */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--text);
+  min-height: 100vh;
+  position: fixed;
+  top: 0; left: 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+}
+.sidebar-logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.sidebar-logo .cake { font-size: 28px; margin-bottom: 6px; }
+.sidebar-logo h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px; font-weight: 800;
+  color: #fff; letter-spacing: .02em;
+}
+.sidebar-logo p { font-size: 10px; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: .1em; }
+
+.sidebar-nav { flex: 1; padding: 16px 12px; }
+.nav-section { font-size: 9px; text-transform: uppercase; letter-spacing: .12em; color: rgba(255,255,255,.3); padding: 16px 8px 8px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 8px;
+  color: rgba(255,255,255,.6);
+  cursor: pointer; font-size: 13px; font-weight: 500;
+  transition: all .2s; margin-bottom: 2px;
+  border: none; background: none; width: 100%; text-align: left;
+}
+.nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+.nav-item.active { background: var(--accent); color: #fff; }
+.nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-badge {
+  margin-left: auto; background: var(--accent);
+  color: #fff; font-size: 10px; font-weight: 700;
+  padding: 2px 7px; border-radius: 99px;
+}
+.nav-item.active .nav-badge { background: rgba(255,255,255,.25); }
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,.08);
+  font-size: 11px; color: rgba(255,255,255,.3);
+}
+.iot-pill {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,.05);
+  border-radius: 8px; padding: 8px 10px; margin-bottom: 10px;
+}
+.iot-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
+.iot-dot.off { background: #64748b; animation: none; }
+.iot-dot { animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+.iot-info { font-size: 11px; color: rgba(255,255,255,.5); line-height: 1.4; }
+.iot-info strong { color: #fff; }
+
+/* ═══════════════════════════════════════════════════
+   MAIN
+═══════════════════════════════════════════════════ */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.topbar {
+  height: var(--header-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 28px;
+  position: sticky; top: 0; z-index: 50;
+  gap: 16px;
+}
+.topbar-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px; font-weight: 700;
+}
+.topbar-sub { font-size: 12px; color: var(--muted); margin-left: 4px; }
+.topbar-spacer { flex: 1; }
+.topbar-time {
+  font-size: 12px; color: var(--muted);
+  font-family: 'Inter', monospace;
+}
+.btn-primary {
+  background: var(--accent); color: #fff;
+  border: none; padding: 8px 18px;
+  border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: opacity .2s;
+  font-family: 'Inter', sans-serif;
+}
+.btn-primary:hover { opacity: .88; }
+.btn-ghost {
+  background: none; color: var(--text);
+  border: 1px solid var(--border); padding: 7px 16px;
+  border-radius: 8px; font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: background .2s;
+  font-family: 'Inter', sans-serif;
+}
+.btn-ghost:hover { background: var(--bg); }
+
+.content { padding: 28px; flex: 1; }
+
+/* ═══════════════════════════════════════════════════
+   PÁGINAS (tabs)
+═══════════════════════════════════════════════════ */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ═══════════════════════════════════════════════════
+   CARDS DE ESTATÍSTICA
+═══════════════════════════════════════════════════ */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px; margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px 22px;
+  position: relative; overflow: hidden;
+}
+.stat-card::after {
+  content: attr(data-icon);
+  position: absolute; right: 16px; top: 14px;
+  font-size: 28px; opacity: .12;
+}
+.stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
+.stat-num { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; line-height: 1; }
+.stat-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.stat-card.green .stat-num { color: var(--green); }
+.stat-card.red   .stat-num { color: var(--red); }
+.stat-card.blue  .stat-num { color: var(--blue); }
+.stat-card.amber .stat-num { color: var(--yellow); }
+
+/* ═══════════════════════════════════════════════════
+   TABELAS
+═══════════════════════════════════════════════════ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden;
+  margin-bottom: 20px;
+}
+.card-header {
+  display: flex; align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+.card-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; }
+.card-sub { font-size: 12px; color: var(--muted); margin-left: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .09em;
+  color: var(--muted); font-weight: 600;
+  padding: 10px 20px; text-align: left;
+  background: var(--bg); border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 13px 20px; font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #faf7f4; }
+
+/* ═══════════════════════════════════════════════════
+   BADGES DE STATUS
+═══════════════════════════════════════════════════ */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 99px;
+  font-size: 11px; font-weight: 600;
+}
+.badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; }
+.badge.pendente   { background: var(--yellow-bg); color: var(--yellow); }
+.badge.pendente::before   { background: var(--yellow); }
+.badge.em_preparo { background: var(--blue-bg); color: var(--blue); }
+.badge.em_preparo::before { background: var(--blue); }
+.badge.pronto     { background: #eef7f0; color: #2a7a4b; }
+.badge.pronto::before     { background: #2a7a4b; }
+.badge.entregue   { background: var(--green-bg); color: var(--green); }
+.badge.entregue::before   { background: var(--green); }
+.badge.cancelado  { background: var(--red-bg); color: var(--red); }
+.badge.cancelado::before  { background: var(--red); }
+.badge.ativo      { background: var(--green-bg); color: var(--green); }
+.badge.ativo::before      { background: var(--green); }
+.badge.inativo    { background: var(--border); color: var(--muted); }
+.badge.inativo::before    { background: var(--muted); }
+.badge.critico    { background: var(--red-bg); color: var(--red); }
+.badge.critico::before    { background: var(--red); }
+.badge.normal     { background: var(--green-bg); color: var(--green); }
+.badge.normal::before     { background: var(--green); }
+.badge.aviso      { background: var(--yellow-bg); color: var(--yellow); }
+.badge.aviso::before      { background: var(--yellow); }
+
+/* ═══════════════════════════════════════════════════
+   GRID DE SENSORES IoT
+═══════════════════════════════════════════════════ */
+.sensors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px; margin-bottom: 24px;
+}
+.sensor-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px;
+  border-top: 3px solid var(--border);
+  transition: border-color .3s;
+}
+.sensor-card.critico  { border-top-color: var(--red); }
+.sensor-card.aviso    { border-top-color: var(--yellow); }
+.sensor-card.normal   { border-top-color: var(--green); }
+.sensor-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.sensor-name { font-size: 13px; font-weight: 600; }
+.sensor-val  { font-family: 'Syne', sans-serif; font-size: 36px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+.sensor-val .unit { font-size: 16px; color: var(--muted); }
+.sensor-crit { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+.bar-track { height: 5px; background: var(--border); border-radius: 99px; margin-bottom: 12px; overflow: hidden; }
+.bar-fill  { height: 100%; border-radius: 99px; transition: width .8s ease, background .4s; }
+.bar-fill.red    { background: var(--red); }
+.bar-fill.yellow { background: var(--yellow); }
+.bar-fill.green  { background: var(--green); }
+.sensor-footer { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+.sparkline-wrap { margin-bottom: 10px; }
+svg.spark { width: 100%; height: 36px; }
+
+/* ═══════════════════════════════════════════════════
+   ALERTA CARD
+═══════════════════════════════════════════════════ */
+.alerta-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.alerta-item:last-child { border-bottom: none; }
+.alerta-icon { font-size: 18px; margin-top: 1px; }
+.alerta-body { flex: 1; }
+.alerta-msg  { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+.alerta-meta { font-size: 11px; color: var(--muted); }
+.alerta-action {
+  background: none; border: 1px solid var(--border);
+  padding: 5px 12px; border-radius: 6px;
+  font-size: 11px; cursor: pointer; font-family: 'Inter', sans-serif;
+  transition: background .2s;
+}
+.alerta-action:hover { background: var(--bg); }
+
+/* ═══════════════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════════════ */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.45); z-index: 200;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: 16px; padding: 28px;
+  width: 480px; max-width: 95vw;
+  animation: popIn .2s ease;
+}
+@keyframes popIn { from{opacity:0;transform:scale(.95)} to{opacity:1;transform:scale(1)} }
+.modal-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-group { margin-bottom: 14px; }
+.form-group label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%; padding: 9px 12px;
+  border: 1px solid var(--border); border-radius: 8px;
+  font-size: 13px; font-family: 'Inter', sans-serif;
+  background: var(--bg); color: var(--text);
+  transition: border-color .2s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none; border-color: var(--accent);
+}
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+/* ═══════════════════════════════════════════════════
+   LOADING / EMPTY
+═══════════════════════════════════════════════════ */
+.empty {
+  text-align: center; padding: 48px 20px;
+  color: var(--muted); font-size: 13px;
+}
+.empty .emoji { font-size: 36px; display: block; margin-bottom: 10px; }
+.loading { text-align: center; padding: 32px; color: var(--muted); font-size: 13px; }
+
+/* ═══════════════════════════════════════════════════
+   RESPONSIVIDADE
+═══════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .stats-row { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 600px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; }
+  .stats-row { grid-template-columns: 1fr; }
+}
+
+/* ── Skeleton loader ── */
+.skeleton {
+  background: linear-gradient(90deg, var(--border) 25%, var(--bg) 50%, var(--border) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 6px; height: 14px;
+}
+@keyframes shimmer { 0%{background-position:200%} 100%{background-position:-200%} }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--text); color: #fff;
+  padding: 12px 20px; border-radius: 10px;
+  font-size: 13px; z-index: 999;
+  transform: translateY(60px); opacity: 0;
+  transition: all .3s; pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="cake">🎂</div>
+    <h2>Loja de Bolos</h2>
+    <p>Painel Administrativo</p>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">Principal</div>
+    <button class="nav-item active" onclick="goto('dashboard')">
+      <span class="icon">📊</span> Dashboard
+    </button>
+    <button class="nav-item" onclick="goto('pedidos')">
+      <span class="icon">📋</span> Pedidos
+      <span class="nav-badge" id="badge-pedidos">0</span>
+    </button>
+
+    <div class="nav-section">Gestão</div>
+    <button class="nav-item" onclick="goto('produtos')">
+      <span class="icon">🧁</span> Produtos
+    </button>
+    <button class="nav-item" onclick="goto('clientes')">
+      <span class="icon">👥</span> Clientes
+    </button>
+
+    <div class="nav-section">IoT</div>
+    <button class="nav-item" onclick="goto('iot')">
+      <span class="icon">📡</span> Sensores
+      <span class="nav-badge" id="badge-alertas" style="background:#ef4444">0</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="iot-pill">
+      <div class="iot-dot" id="sidebar-iot-dot"></div>
+      <div class="iot-info">
+        <strong id="sidebar-iot-status">IoT Ativo</strong><br>
+        Ciclo <span id="sidebar-ciclos">—</span>
+      </div>
+    </div>
+    CCOMP · 3º Semestre · 2025
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════════ -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <span class="topbar-title" id="topbar-title">Dashboard</span>
+      <span class="topbar-sub" id="topbar-sub">Visão geral</span>
+    </div>
+    <div class="topbar-spacer"></div>
+    <span class="topbar-time" id="clock">—</span>
+    <button class="btn-ghost" onclick="recarregarPagina()">↺ Atualizar</button>
+    <button class="btn-primary" id="btn-acao" onclick="acaoPrimaria()">+ Novo Produto</button>
+  </div>
+
+  <div class="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-row">
+        <div class="stat-card blue" data-icon="📋">
+          <div class="stat-label">Pedidos Hoje</div>
+          <div class="stat-num" id="ds-pedidos">—</div>
+          <div class="stat-sub" id="ds-pedidos-sub">carregando…</div>
+        </div>
+        <div class="stat-card green" data-icon="💰">
+          <div class="stat-label">Faturamento</div>
+          <div class="stat-num" id="ds-fat">—</div>
+          <div class="stat-sub">pedidos não cancelados</div>
+        </div>
+        <div class="stat-card amber" data-icon="🧁">
+          <div class="stat-label">Produtos Ativos</div>
+          <div class="stat-num" id="ds-prod">—</div>
+          <div class="stat-sub" id="ds-prod-sub">carregando…</div>
+        </div>
+        <div class="stat-card red" data-icon="⚠️">
+          <div class="stat-label">Alertas IoT</div>
+          <div class="stat-num" id="ds-alertas">—</div>
+          <div class="stat-sub">não resolvidos</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <!-- Pedidos recentes -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📋 Pedidos Recentes</span>
+            <span class="card-sub" onclick="goto('pedidos')" style="cursor:pointer;color:var(--accent)">Ver todos →</span>
+          </div>
+          <table>
+            <thead><tr><th>#</th><th>Cliente</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody id="tbl-pedidos-recentes"><tr><td colspan="4" class="loading">Carregando…</td></tr></tbody>
+          </table>
+        </div>
+
+        <!-- Estoque baixo -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">⚠️ Estoque Baixo</span>
+            <span class="card-sub" onclick="goto('produtos')" style="cursor:pointer;color:var(--accent)">Ver produtos →</span>
+          </div>
+          <table>
+            <thead><tr><th>Produto</th><th>Atual</th><th>Mínimo</th><th>Status</th></tr></thead>
+            <tbody id="tbl-estoque-baixo"><tr><td colspan="4" class="loading">Carregando…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PEDIDOS ── -->
+    <div class="page" id="page-pedidos">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">📋 Todos os Pedidos</span>
+          <span class="card-sub" id="pedidos-count">—</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Cliente</th><th>Data</th><th>Itens</th><th>Total</th><th>Status</th><th>Ação</th></tr>
+          </thead>
+          <tbody id="tbl-pedidos"><tr><td colspan="7" class="loading">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── PRODUTOS ── -->
+    <div class="page" id="page-produtos">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🧁 Produtos Cadastrados</span>
+          <span class="card-sub" id="produtos-count">—</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Nome</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Mínimo</th><th>Status</th><th>Ação</th></tr>
+          </thead>
+          <tbody id="tbl-produtos"><tr><td colspan="7" class="loading">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── CLIENTES ── -->
+    <div class="page" id="page-clientes">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">👥 Clientes Cadastrados</span>
+          <span class="card-sub" id="clientes-count">—</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Pedidos</th><th>Total Gasto</th><th>Desde</th></tr>
+          </thead>
+          <tbody id="tbl-clientes"><tr><td colspan="6" class="loading">Carregando…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── IoT ── -->
+    <div class="page" id="page-iot">
+      <div class="sensors-grid" id="sensors-grid">
+        <div class="loading">Conectando ao módulo IoT…</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🚨 Alertas Críticos</span>
+          <span class="card-sub" id="alertas-count">—</span>
+        </div>
+        <div id="alertas-body">
+          <div class="loading">Carregando alertas…</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ══════════════════════════════════════════════
+     MODAL — NOVO PRODUTO
+══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-produto">
+  <div class="modal">
+    <div class="modal-title">🧁 Novo Produto</div>
+    <div class="form-group">
+      <label>Nome do produto</label>
+      <input type="text" id="f-nome" placeholder="Ex: Bolo de Morango">
+    </div>
+    <div class="form-group">
+      <label>Descrição</label>
+      <textarea id="f-desc" rows="2" placeholder="Descreva o produto…"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Preço (R$)</label>
+        <input type="number" id="f-preco" step="0.01" placeholder="0,00">
+      </div>
+      <div class="form-group">
+        <label>Categoria</label>
+        <select id="f-cat">
+          <option value="">Selecione…</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Estoque inicial</label>
+        <input type="number" id="f-estoque" value="10">
+      </div>
+      <div class="form-group">
+        <label>Estoque mínimo</label>
+        <input type="number" id="f-minimo" value="3">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-primary" onclick="salvarProduto()">Salvar Produto</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+// ─────────────────────────────────────────────────────
+// Estado e navegação
+// ─────────────────────────────────────────────────────
+let paginaAtual = 'dashboard';
+const titulos = {
+  dashboard: ['Dashboard',  'Visão geral'],
+  pedidos:   ['Pedidos',    'Gerenciar pedidos'],
+  produtos:  ['Produtos',   'Gerenciar produtos'],
+  clientes:  ['Clientes',   'Base de clientes'],
+  iot:       ['IoT / Sensores', 'Monitoramento em tempo real'],
+};
+const btnAcao = {
+  dashboard: ['+ Novo Produto', () => abrirModal()],
+  pedidos:   ['+ Novo Pedido',  () => toast('Em breve!')],
+  produtos:  ['+ Novo Produto', () => abrirModal()],
+  clientes:  ['+ Novo Cliente', () => toast('Em breve!')],
+  iot:       ['↺ Reiniciar IoT',() => fetch('/api/iot/iniciar',{method:'POST'}).then(()=>toast('IoT reiniciado!'))],
+};
+
+function goto(pg) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + pg).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.toLowerCase().includes(pg === 'iot' ? 'sensor' : pg.slice(0,5)))
+      n.classList.add('active');
+  });
+  paginaAtual = pg;
+  document.getElementById('topbar-title').textContent = titulos[pg][0];
+  document.getElementById('topbar-sub').textContent   = titulos[pg][1];
+  const [label] = btnAcao[pg];
+  document.getElementById('btn-acao').textContent = label;
+  carregarPagina(pg);
+}
+
+function acaoPrimaria() { btnAcao[paginaAtual][1](); }
+function recarregarPagina() { carregarPagina(paginaAtual); }
+
+// ─────────────────────────────────────────────────────
+// Relógio
+// ─────────────────────────────────────────────────────
+function atualizarRelogio() {
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('pt-BR');
+}
+setInterval(atualizarRelogio, 1000);
+atualizarRelogio();
+
+// ─────────────────────────────────────────────────────
+// Toast
+// ─────────────────────────────────────────────────────
+function toast(msg, dur = 2800) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), dur);
+}
+
+// ─────────────────────────────────────────────────────
+// Helpers de formatação
+// ─────────────────────────────────────────────────────
+const brl = v => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
+function badgeHtml(status) {
+  const labels = {
+    pendente:'Pendente', em_preparo:'Em Preparo', pronto:'Pronto',
+    entregue:'Entregue', cancelado:'Cancelado',
+    ativo:'Ativo', inativo:'Inativo',
+    critico:'Crítico', normal:'Normal', aviso:'Atenção'
+  };
+  return `<span class="badge ${status}">${labels[status]||status}</span>`;
+}
+
+// ─────────────────────────────────────────────────────
+// Carrega dados por página
+// ─────────────────────────────────────────────────────
+function carregarPagina(pg) {
+  if (pg === 'dashboard') carregarDashboard();
+  if (pg === 'pedidos')   carregarPedidos();
+  if (pg === 'produtos')  carregarProdutos();
+  if (pg === 'clientes')  carregarClientes();
+  // IoT é atualizado pelo SSE
+}
+
+// ─────────────────────────────────────────────────────
+// DASHBOARD
+// ─────────────────────────────────────────────────────
+async function carregarDashboard() {
+  const [pedidos, produtos, alertas] = await Promise.all([
+    fetch('/api/pedidos').then(r=>r.json()),
+    fetch('/api/produtos').then(r=>r.json()),
+    fetch('/api/sensores/alertas').then(r=>r.json()),
+  ]);
+
+  // Stats
+  const ativos = pedidos.filter(p => p.status !== 'cancelado');
+  const fat = ativos.reduce((s,p) => s + p.total, 0);
+  document.getElementById('ds-pedidos').textContent = pedidos.length;
+  document.getElementById('ds-pedidos-sub').textContent =
+    ativos.filter(p=>p.status==='pendente').length + ' pendente(s)';
+  document.getElementById('ds-fat').textContent = brl(fat);
+  document.getElementById('ds-prod').textContent = produtos.length;
+  document.getElementById('ds-prod-sub').textContent =
+    produtos.filter(p=>p.estoque_baixo).length + ' com estoque baixo';
+  document.getElementById('ds-alertas').textContent = alertas.length;
+  document.getElementById('badge-alertas').textContent = alertas.length;
+
+  // Pedidos recentes (5)
+  const recentes = [...pedidos].slice(0, 5);
+  document.getElementById('tbl-pedidos-recentes').innerHTML =
+    recentes.length ? recentes.map(p => `
+      <tr>
+        <td><strong>#${p.id}</strong></td>
+        <td>${p.cliente_nome || '—'}</td>
+        <td>${brl(p.total)}</td>
+        <td>${badgeHtml(p.status)}</td>
+      </tr>`).join('') :
+    '<tr><td colspan="4" class="empty">Nenhum pedido</td></tr>';
+
+  // Estoque baixo
+  const baixo = produtos.filter(p => p.estoque_baixo);
+  document.getElementById('tbl-estoque-baixo').innerHTML =
+    baixo.length ? baixo.map(p => `
+      <tr>
+        <td>${p.nome}</td>
+        <td><strong>${p.estoque_atual}</strong></td>
+        <td>${p.estoque_minimo}</td>
+        <td>${badgeHtml(p.estoque_atual===0?'inativo':'aviso')}</td>
+      </tr>`).join('') :
+    '<tr><td colspan="4" class="empty"><span class="emoji">✅</span>Estoque OK em todos os produtos</td></tr>';
+
+  // Badge pedidos pendentes
+  const pend = pedidos.filter(p=>p.status==='pendente').length;
+  document.getElementById('badge-pedidos').textContent = pend;
+}
+
+// ─────────────────────────────────────────────────────
+// PEDIDOS
+// ─────────────────────────────────────────────────────
+async function carregarPedidos() {
+  const pedidos = await fetch('/api/pedidos').then(r=>r.json());
+  document.getElementById('pedidos-count').textContent = pedidos.length + ' pedido(s)';
+  document.getElementById('tbl-pedidos').innerHTML = pedidos.length ?
+    pedidos.map(p => `
+      <tr>
+        <td><strong>#${p.id}</strong></td>
+        <td>${p.cliente_nome || '—'}</td>
+        <td style="font-size:11px;color:var(--muted)">${p.data_pedido}</td>
+        <td>${(p.itens||[]).length} item(ns)</td>
+        <td>${brl(p.total)}</td>
+        <td>${badgeHtml(p.status)}</td>
+        <td>
+          <select onchange="atualizarStatus(${p.id},this.value)" style="font-size:11px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);cursor:pointer;">
+            ${['pendente','em_preparo','pronto','entregue','cancelado'].map(s=>
+              `<option value="${s}" ${s===p.status?'selected':''}>${s.replace('_',' ')}</option>`
+            ).join('')}
+          </select>
+        </td>
+      </tr>`).join('') :
+    '<tr><td colspan="7" class="empty"><span class="emoji">📋</span>Nenhum pedido encontrado</td></tr>';
+}
+
+async function atualizarStatus(id, status) {
+  const r = await fetch(`/api/pedidos/${id}/status`, {
+    method: 'PATCH',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({status})
+  });
+  if (r.ok) toast(`✅ Pedido #${id} → ${status.replace('_',' ')}`);
+  else toast('❌ Erro ao atualizar status');
+}
+
+// ─────────────────────────────────────────────────────
+// PRODUTOS
+// ─────────────────────────────────────────────────────
+async function carregarProdutos() {
+  const res = await fetch('/api/produtos');
+  const produtos = await res.json();
+  document.getElementById('produtos-count').textContent = produtos.length + ' produto(s)';
+  document.getElementById('tbl-produtos').innerHTML = produtos.length ?
+    produtos.map(p => `
+      <tr>
+        <td><strong>${p.nome}</strong></td>
+        <td style="font-size:12px;color:var(--muted)">${p.categoria_nome||'—'}</td>
+        <td>${brl(p.preco)}</td>
+        <td><strong ${p.estoque_atual===0?'style="color:var(--red)"':''}>${p.estoque_atual}</strong></td>
+        <td>${p.estoque_minimo}</td>
+        <td>${badgeHtml(p.ativo && p.estoque_atual > 0 ? 'ativo' : p.ativo ? 'aviso' : 'inativo')}</td>
+        <td>
+          <button onclick="toggleProduto(${p.id},${p.ativo})" style="font-size:11px;padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg);cursor:pointer;">
+            ${p.ativo ? 'Desativar' : 'Ativar'}
+          </button>
+        </td>
+      </tr>`).join('') :
+    '<tr><td colspan="7" class="empty"><span class="emoji">🧁</span>Nenhum produto encontrado</td></tr>';
+}
+
+async function toggleProduto(id, ativo) {
+  await fetch(`/api/produtos/${id}`, {
+    method: 'PUT',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ativo: !ativo})
+  });
+  toast(ativo ? '⛔ Produto desativado' : '✅ Produto ativado');
+  carregarProdutos();
+}
+
+// ─────────────────────────────────────────────────────
+// CLIENTES
+// ─────────────────────────────────────────────────────
+async function carregarClientes() {
+  const clientes = await fetch('/api/clientes').then(r=>r.json());
+  document.getElementById('clientes-count').textContent = clientes.length + ' cliente(s)';
+  document.getElementById('tbl-clientes').innerHTML = clientes.length ?
+    clientes.map(c => `
+      <tr>
+        <td><strong>${c.nome}</strong></td>
+        <td style="font-size:12px">${c.email}</td>
+        <td style="font-size:12px;color:var(--muted)">${c.telefone||'—'}</td>
+        <td>${c.total_pedidos}</td>
+        <td>${brl(c.total_gasto||0)}</td>
+        <td style="font-size:11px;color:var(--muted)">${c.data_cadastro}</td>
+      </tr>`).join('') :
+    '<tr><td colspan="6" class="empty"><span class="emoji">👥</span>Nenhum cliente encontrado</td></tr>';
+}
+
+// ─────────────────────────────────────────────────────
+// IoT — Server-Sent Events
+// ─────────────────────────────────────────────────────
+function corBarra(s) {
+  if (s.em_alerta) return 'red';
+  if (s.nivel_atual <= s.nivel_critico * 1.5) return 'yellow';
+  return 'green';
+}
+function pct(s) {
+  if (s.unidade === '°C') return Math.min(100, (s.nivel_atual / 10) * 100);
+  return Math.min(100, s.nivel_atual);
+}
+function spark(hist, cor) {
+  if (!hist || hist.length < 2) return '';
+  const W=240,H=36, min=Math.min(...hist), max=Math.max(...hist)||1;
+  const pts = hist.map((v,i)=>{
+    const x=(i/(hist.length-1))*W;
+    const y=H-((v-min)/(max-min+.001))*(H-4)-2;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  const c = {red:'#c84b2f',yellow:'#b07d1a',green:'#2a7a4b'}[cor]||'#8b7e74';
+  return `<div class="sparkline-wrap">
+    <svg class="spark" viewBox="0 0 ${W} ${H}">
+      <polyline points="${pts}" fill="none" stroke="${c}" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+    </svg>
+  </div>`;
+}
+
+const evtSource = new EventSource('/api/iot/stream');
+evtSource.onmessage = e => {
+  const dados = JSON.parse(e.data);
+
+  // Sidebar
+  const iotDot = document.getElementById('sidebar-iot-dot');
+  iotDot.className = 'iot-dot' + (dados.rodando ? '' : ' off');
+  document.getElementById('sidebar-iot-status').textContent = dados.rodando ? 'IoT Ativo' : 'IoT Parado';
+  document.getElementById('sidebar-ciclos').textContent = dados.ciclos;
+
+  const totalAlertas = dados.sensores.reduce((a,s)=>a+s.total_alertas,0);
+  document.getElementById('badge-alertas').textContent = totalAlertas;
+
+  // Cards de sensores
+  const grid = document.getElementById('sensors-grid');
+  const cls  = s => s.em_alerta ? 'critico' : s.nivel_atual <= s.nivel_critico*1.5 ? 'aviso' : 'normal';
+  grid.innerHTML = dados.sensores.map(s => {
+    const cor = corBarra(s);
+    const st  = cls(s);
+    const labels = {critico:'Crítico',aviso:'Atenção',normal:'Normal'};
+    return `
+    <div class="sensor-card ${st}">
+      <div class="sensor-head">
+        <span class="sensor-name">${s.nome}</span>
+        ${badgeHtml(st)}
+      </div>
+      <div class="sensor-val">${s.nivel_atual.toFixed(1)}<span class="unit"> ${s.unidade}</span></div>
+      <div class="sensor-crit">Nível crítico: ${s.nivel_critico}${s.unidade}</div>
+      <div class="bar-track">
+        <div class="bar-fill ${cor}" style="width:${pct(s).toFixed(1)}%"></div>
+      </div>
+      ${spark(s.historico, cor)}
+      <div class="sensor-footer">
+        <span>Leituras: ${s.total_leituras}</span>
+        <span>Alertas: ${s.total_alertas}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Alertas (busca do banco)
+  if (paginaAtual === 'iot') carregarAlertas();
+};
+
+async function carregarAlertas() {
+  const alertas = await fetch('/api/sensores/alertas').then(r=>r.json());
+  document.getElementById('alertas-count').textContent = alertas.length + ' alerta(s) não resolvido(s)';
+  document.getElementById('alertas-body').innerHTML = alertas.length ?
+    alertas.map(a => `
+      <div class="alerta-item">
+        <span class="alerta-icon">${a.nivel==='critico'?'🚨':'⚠️'}</span>
+        <div class="alerta-body">
+          <div class="alerta-msg">${a.mensagem}</div>
+          <div class="alerta-meta">${a.data_criacao} · Sensor #${a.sensor_id}</div>
+        </div>
+        <button class="alerta-action" onclick="resolverAlerta(${a.id})">Resolver</button>
+      </div>`).join('') :
+    '<div class="empty"><span class="emoji">✅</span>Nenhum alerta crítico no momento</div>';
+}
+
+async function resolverAlerta(id) {
+  await fetch(`/api/sensores/alertas/${id}/resolver`, {method:'PATCH'});
+  toast('✅ Alerta resolvido');
+  carregarAlertas();
+}
+
+// ─────────────────────────────────────────────────────
+// MODAL — Novo Produto
+// ─────────────────────────────────────────────────────
+async function abrirModal() {
+  document.getElementById('modal-produto').classList.add('open');
+  // Carrega categorias no select
+  const cats = await fetch('/api/produtos').then(r=>r.json());
+  const nomes = [...new Set(cats.map(p=>p.categoria_nome).filter(Boolean))];
+  // Busca IDs das categorias (via produtos)
+  const catMap = {};
+  cats.forEach(p=>{ if(p.categoria_id && p.categoria_nome) catMap[p.categoria_nome]=p.categoria_id; });
+  const sel = document.getElementById('f-cat');
+  sel.innerHTML = '<option value="">Selecione…</option>' +
+    Object.entries(catMap).map(([n,id])=>`<option value="${id}">${n}</option>`).join('');
+}
+function fecharModal() {
+  document.getElementById('modal-produto').classList.remove('open');
+}
+document.getElementById('modal-produto').addEventListener('click', e => {
+  if (e.target === e.currentTarget) fecharModal();
+});
+
+async function salvarProduto() {
+  const body = {
+    nome:          document.getElementById('f-nome').value,
+    descricao:     document.getElementById('f-desc').value,
+    preco:         parseFloat(document.getElementById('f-preco').value),
+    categoria_id:  parseInt(document.getElementById('f-cat').value),
+    estoque_atual: parseInt(document.getElementById('f-estoque').value),
+    estoque_minimo:parseInt(document.getElementById('f-minimo').value),
+  };
+  if (!body.nome || !body.preco || !body.categoria_id) {
+    toast('❌ Preencha nome, preço e categoria'); return;
+  }
+  const r = await fetch('/api/produtos/', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  });
+  if (r.ok) {
+    toast('✅ Produto salvo com sucesso!');
+    fecharModal();
+    carregarProdutos();
+  } else {
+    toast('❌ Erro ao salvar produto');
+  }
+}
+
+// ─────────────────────────────────────────────────────
+// Inicialização
+// ─────────────────────────────────────────────────────
+carregarDashboard();
+</script>
+</body>
+</html>
